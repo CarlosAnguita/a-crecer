@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "demo-2025-12-semana-1",
+  "mes": "2025-12",
+  "semana": 1,
+  "tipo": "marco",
+  "titulo": "Demo de archivo: marco de lectura",
+  "subtitulo": "Plantilla breve para el archivo de temas",
+  "fecha_publicacion": "2025-12-07",
+  "tiempo_lectura_min": 8,
+  "autores": ["el profesor"],
+  "resumen": "Entrega demo de un mes cerrado, útil para probar el archivo y el filtro por bloque.",
+  "bloques": [
+    {
+      "id": "archivo-texto",
+      "tipo": "texto",
+      "autor": "el profesor",
+      "markdown": "Esta entrega pertenece al **archivo demo**. Sirve para comprobar que un tema cerrado sigue siendo legible."
+    }
+  ]
+}

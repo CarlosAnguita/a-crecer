@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "demo": true,
+  "aviso": "Catálogo de demostración. No contiene datos reales.",
+  "temas": [
+    {
+      "id": "2026-01",
+      "titulo": "Plantilla: estudiar un tema en cuatro semanas",
+      "bloque": "Método",
+      "estado": "activo",
+      "semanas": [1, 2, 3, 4]
+    },
+    {
+      "id": "2025-12",
+      "titulo": "Plantilla: hábitos de lectura profunda",
+      "bloque": "Hábitos",
+      "estado": "cerrado",
+      "semanas": [1]
+    }
+  ]
+}

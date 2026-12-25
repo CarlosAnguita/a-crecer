@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "id": "demo-2026-01-semana-1",
+  "mes": "2026-01",
+  "semana": 1,
+  "tipo": "marco",
+  "titulo": "Demo: el mapa del mes",
+  "subtitulo": "Plantilla de la semana 1 — marco y propósito",
+  "fecha_publicacion": "2026-01-04",
+  "tiempo_lectura_min": 18,
+  "autores": ["el profesor", "Mentor de Carrera", "Prevensito", "Dinerín", "Grafín"],
+  "resumen": "Entrega de demostración, claramente etiquetada como plantilla. Sirve para previsualizar los siete tipos de bloque, el feedback y las fuentes antes de conectar el token.",
+  "bloques": [
+    {
+      "id": "intro-marco",
+      "tipo": "texto",
+      "titulo": "Por qué un mes, y no un atracón",
+      "autor": "el profesor",
+      "markdown": "Esta es una **entrega demo**. No describe a ninguna persona real.\n\nUn tema profundo se entiende mejor cuando se recorre en cuatro tiempos:\n\n1. Marco y propósito\n2. Aplicación práctica\n3. Profundización y herramientas\n4. Síntesis y cierre\n\n> La prisa acumula páginas. El ritmo semanal acumula criterio.\n\n| Semana | Pregunta guía |\n| --- | --- |\n| 1 | ¿Para qué quiero este tema? |\n| 2 | ¿Cómo lo uso el lunes? |\n| 3 | ¿Qué herramienta me falta? |\n| 4 | ¿Qué me llevo? |\n\nUn recordatorio en código de estudio: `objetivo -> práctica -> revisión`.\n\nMás contexto en la [guía de GitHub Pages](https://docs.github.com/es/pages)."
+    },
+    {
+      "id": "callout-clave",
+      "tipo": "callout",
+      "variante": "clave",
+      "titulo": "Idea fuerza",
+      "autor": "Mentor de Carrera",
+      "markdown": "Elige **una** pregunta profesional que este mes deba responder. Si no cabe en una frase, todavía es demasiado ancha."
+    },
+    {
+      "id": "callout-ejemplo",
+      "tipo": "callout",
+      "variante": "ejemplo",
+      "titulo": "Ejemplo de plantilla",
+      "autor": "Dinerín",
+      "markdown": "Ejemplo ficticio: «Al terminar enero quiero explicar en diez minutos cómo priorizo un gasto hormiga»."
+    },
+    {
+      "id": "callout-alerta",
+      "tipo": "callout",
+      "variante": "alerta",
+      "titulo": "Cuidado con el falso avance",
+      "autor": "Prevensito",
+      "markdown": "Subrayar mucho y no recuperar nada produce sensación de estudio y poca memoria estable."
+    },
+    {
+      "id": "callout-socratico",
+      "tipo": "callout",
+      "variante": "socratico",
+      "titulo": "Pregunta socrática",
+      "autor": "el profesor",
+      "markdown": "Si dentro de cuatro semanas solo pudieras conservar una frase de este tema, ¿cuál tendría que ser para que el mes hubiera valido la pena?"
+    },
+    {
+      "id": "visual-svg",
+      "tipo": "visual",
+      "formato": "svg",
+      "src": "assets/mapa-mes.svg",
+      "alt": "Esquema de las cuatro semanas del mes",
+      "pie": "SVG estático de la plantilla demo.",
+      "autor": "Grafín"
+    },
+    {
+      "id": "visual-animacion",
+      "tipo": "visual",
+      "formato": "animacion",
+      "src": "assets/brote-animado.svg",
+      "alt": "Brote animado que representa el crecimiento semanal",
+      "pie": "SVG animado de demostración.",
+      "autor": "Grafín"
+    },
+    {
+      "id": "visual-mermaid",
+      "tipo": "visual",
+      "formato": "mermaid",
+      "codigo": "flowchart LR\n  A[Semana 1 Marco] --> B[Semana 2 Practica]\n  B --> C[Semana 3 Herramientas]\n  C --> D[Semana 4 Sintesis]",
+      "alt": "Diagrama del recorrido mensual",
+      "pie": "Diagrama Mermaid que respeta el tema claro u oscuro.",
+      "autor": "Grafín"
+    },
+    {
+      "id": "visual-imagen",
+      "tipo": "visual",
+      "formato": "imagen",
+      "src": "assets/tarjeta-demo.png",
+      "alt": "Tarjeta ilustrada de la plantilla demo",
+      "pie": "Imagen PNG de demostración.",
+      "autor": "Grafín"
+    },
+    {
+      "id": "quiz-marco",
+      "tipo": "quiz",
+      "titulo": "Comprueba el marco",
+      "autor": "el profesor",
+      "preguntas": [
+        {
+          "id": "q1",
+          "enunciado": "¿Qué se publica cada domingo en A crecer?",
+          "opciones": [
+            "Un tema entero de golpe",
+            "Una de las cuatro entregas semanales",
+            "Solo un quiz sin lectura"
+          ],
+          "correcta": 1,
+          "explicacion": "Cada mes se divide en cuatro entregas semanales, publicadas los domingos."
+        },
+        {
+          "id": "q2",
+          "enunciado": "¿Cuál es el foco de la semana 1?",
+          "opciones": [
+            "Síntesis y cierre",
+            "Aplicación práctica",
+            "Marco y propósito"
+          ],
+          "correcta": 2,
+          "explicacion": "La semana 1 presenta el marco y el propósito del tema."
+        }
+      ]
+    },
+    {
+      "id": "diag-habito",
+      "tipo": "diagnostico",
+      "titulo": "Diagnóstico demo de ritmo de estudio",
+      "autor": "Prevensito",
+      "escala": {
+        "min": 1,
+        "max": 4,
+        "etiquetas": ["Casi nunca", "A veces", "A menudo", "Casi siempre"]
+      },
+      "items": [
+        { "id": "d1", "texto": "Reservo un hueco fijo para la entrega semanal." },
+        { "id": "d2", "texto": "Recupero lo leído sin mirar el texto." },
+        { "id": "d3", "texto": "Anoto una acción concreta para la semana." }
+      ],
+      "rangos": [
+        { "min": 3, "max": 6, "nivel": "Arranque", "resumen": "El ritmo todavía es irregular. Elige un único hueco fijo." },
+        { "min": 7, "max": 9, "nivel": "En marcha", "resumen": "Hay base. Conviene proteger el hueco y cerrar cada entrega con una acción." },
+        { "min": 10, "max": 12, "nivel": "Sólido", "resumen": "El sistema ya sostiene el mes. Mantén la revisión del domingo." }
+      ]
+    },
+    {
+      "id": "abierto-feynman",
+      "tipo": "abierto",
+      "subtipo": "feynman",
+      "titulo": "Explícalo con tus palabras",
+      "autor": "el profesor",
+      "consigna": "Explica, como si se lo contaras a alguien ajeno al tema, para qué sirve dividir el mes en cuatro entregas.",
+      "guia": [
+        "Usa frases cortas.",
+        "Evita jerga innecesaria.",
+        "Termina con un ejemplo cotidiano ficticio."
+      ],
+      "placeholder": "Escribe aquí la explicación demo…",
+      "puntos_clave": [
+        "El mes tiene un solo tema profundo.",
+        "Cada domingo llega una entrega con un foco distinto.",
+        "La semana 1 fija el propósito antes de pasar a la práctica."
+      ]
+    },
+    {
+      "id": "reto-semana",
+      "tipo": "checklist",
+      "titulo": "Micro-reto de la semana",
+      "autor": "Mentor de Carrera",
+      "descripcion": "Marca los pasos cuando los completes. Puedes dejar una nota breve.",
+      "permitir_notas": true,
+      "pasos": [
+        { "id": "p1", "texto": "Escribir la pregunta guía del mes en una frase." },
+        { "id": "p2", "texto": "Reservar el hueco del domingo para la siguiente entrega." },
+        { "id": "p3", "texto": "Contar el marco en voz alta en menos de dos minutos." }
+      ]
+    }
+  ],
+  "fuentes": [
+    {
+      "titulo": "GitHub Pages — documentación",
+      "url": "https://docs.github.com/es/pages",
+      "nota": "Referencia técnica de despliegue, no una fuente del tema demo."
+    },
+    {
+      "titulo": "Plantilla interna A crecer",
+      "nota": "Fuente ficticia de la entrega de demostración."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "demo-2026-01-semana-3",
+  "mes": "2026-01",
+  "semana": 3,
+  "tipo": "profundizacion",
+  "titulo": "Demo: herramientas para sostener el tema",
+  "subtitulo": "Plantilla de la semana 3 — profundización y herramientas",
+  "fecha_publicacion": "2026-01-18",
+  "tiempo_lectura_min": 12,
+  "autores": ["el profesor", "Prevensito", "Grafín"],
+  "resumen": "Entrega demo de herramientas. Presenta una técnica sencilla de recuperación y un recordatorio visual.",
+  "bloques": [
+    {
+      "id": "prof-texto",
+      "tipo": "texto",
+      "autor": "Prevensito",
+      "markdown": "Una herramienta útil es la **recuperación libre**: cerrar el texto y escribir lo que queda, sin mirar. Luego se compara con el original."
+    },
+    {
+      "id": "prof-socratico",
+      "tipo": "abierto",
+      "subtipo": "socratico",
+      "titulo": "Pregunta de profundización",
+      "autor": "el profesor",
+      "consigna": "¿Qué parte del tema demo todavía no podrías enseñar sin mirar tus notas?",
+      "placeholder": "Nombra el hueco con precisión…"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "a-crecer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "PWA de formación mensual A crecer",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "icons": "python3 scripts/generate-icons.py"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.6",
+    "marked": "^15.0.12",
+    "mermaid": "^11.6.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}
