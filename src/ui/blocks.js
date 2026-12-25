@@ -50,7 +50,10 @@ function renderVisualShell(block) {
     <article class="block visual" data-block-id="${escapeHtml(block.id)}" data-testid="block-visual" data-tipo="visual" data-formato="${escapeHtml(block.formato)}">
       ${block.autor ? `<div class="block-head"><h3>Visual</h3>${autorTag(block.autor)}</div>` : ''}
       <figure>
-        <div class="visual-target" data-visual-target="${escapeHtml(block.id)}">Cargando visual…</div>
+        <div class="visual-frame">
+          <button type="button" class="visual-ampliar" data-visual-ampliar="${escapeHtml(block.id)}" data-testid="visual-ampliar" aria-label="Ampliar visual">Ampliar</button>
+          <div class="visual-target" data-visual-target="${escapeHtml(block.id)}" data-testid="visual-target">Cargando visual…</div>
+        </div>
         ${block.pie ? `<figcaption>${escapeHtml(block.pie)}</figcaption>` : ''}
       </figure>
     </article>`;

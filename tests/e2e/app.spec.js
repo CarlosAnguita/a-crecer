@@ -93,11 +93,116 @@ test('la entrega demo ejercita los 7 bloques, puntos clave y completado', async 
 
   await page.getByTestId('marcar-completada').click();
   await expect(page.getByTestId('marcar-completada')).toContainText('Entrega completada');
+  await expect(page.getByTestId('marcar-completada')).toHaveAttribute('aria-pressed', 'true');
 
   await page.goto('./');
   await expect(page.getByTestId('tema-activo')).toContainText('1 de 4 semanas completadas');
 
   expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('marcar entrega completada y desmarcarla persiste tras recargar', async ({ page }) => {
+  await page.goto('./#/entrega/2026-01/1');
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+
+  const boton = page.getByTestId('marcar-completada');
+  await expect(boton).toHaveAttribute('aria-pressed', 'false');
+  await expect(boton).toBeEnabled();
+  await boton.click();
+  await expect(page.getByTestId('marcar-completada')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('marcar-completada')).toBeEnabled();
+  await expect(page.getByTestId('marcar-completada')).toContainText('Pulsar para desmarcar');
+
+  await page.goto('./');
+  await expect(page.getByTestId('tema-activo')).toContainText('1 de 4 semanas completadas');
+
+  await page.goto('./#/entrega/2026-01/1');
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await page.getByTestId('marcar-completada').click();
+  await expect(page.getByTestId('marcar-completada')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('marcar-completada')).toContainText('Marcar entrega como completada');
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('acrecer.respuestas.2026-01.semana-1') || '{}'));
+  expect(stored.completada).toBe(false);
+  expect(stored.actualizado_en).toBeTruthy();
+
+  await page.reload();
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await expect(page.getByTestId('marcar-completada')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.goto('./');
+  await expect(page.getByTestId('tema-activo')).toContainText('0 de 4 semanas completadas');
+});
+
+test('los visuales se ven completos y el lightbox abre, hace zoom y cierra', async ({ page }) => {
+  await page.goto('./#/entrega/2026-01/1');
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('[data-formato="svg"] svg')).toBeVisible();
+  await expect(page.locator('[data-formato="mermaid"] svg')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-formato="animacion"] svg')).toBeVisible();
+  await expect(page.locator('[data-formato="imagen"] img')).toBeVisible();
+
+  for (const formato of ['svg', 'mermaid', 'imagen']) {
+    const bloque = page.locator(`[data-formato="${formato}"]`);
+    const media = bloque.locator('.visual-target svg, .visual-target img').first();
+    const target = bloque.locator('.visual-target');
+    const mediaBox = await media.boundingBox();
+    const targetBox = await target.boundingBox();
+    expect(mediaBox).toBeTruthy();
+    expect(targetBox).toBeTruthy();
+    expect(mediaBox.width).toBeGreaterThan(targetBox.width * 0.9);
+    const recorte = await media.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        maxHeight: style.maxHeight,
+        overflow: style.overflow,
+        height: el.getBoundingClientRect().height,
+        scrollHeight: el.scrollHeight,
+      };
+    });
+    expect(recorte.maxHeight === 'none' || recorte.maxHeight === '0px' || Number.parseFloat(recorte.maxHeight) > recorte.height).toBeTruthy();
+    expect(recorte.height + 1).toBeGreaterThanOrEqual(Math.min(recorte.scrollHeight, recorte.height));
+  }
+
+  const svgTarget = page.locator('[data-formato="svg"] .visual-target');
+  await svgTarget.click();
+  const lightbox = page.getByTestId('visual-lightbox');
+  await expect(lightbox).toBeVisible();
+  await expect(lightbox.locator('svg')).toBeVisible();
+  const fitBox = await lightbox.locator('svg').boundingBox();
+  await page.getByTestId('visual-lightbox-zoom-200').click();
+  await expect(page.getByTestId('visual-lightbox-zoom-200')).toHaveAttribute('aria-pressed', 'true');
+  const zoomBox = await lightbox.locator('svg').boundingBox();
+  expect(zoomBox.width).toBeGreaterThan(fitBox.width);
+
+  await page.keyboard.press('Escape');
+  await expect(lightbox).toBeHidden();
+  await expect(svgTarget).toBeFocused();
+
+  await page.locator('[data-formato="mermaid"] [data-testid="visual-ampliar"]').click();
+  await expect(lightbox).toBeVisible();
+  await expect(lightbox.locator('svg')).toBeVisible();
+  const mermaidFill = await lightbox.locator('svg .node rect, svg rect').first().evaluate((el) => getComputedStyle(el).fill);
+  expect(mermaidFill).not.toBe('rgb(0, 0, 0)');
+  await expect(lightbox.locator('svg')).toContainText('Semana 1');
+  const markerOk = await lightbox.locator('svg').evaluate((svg) => {
+    const ends = [...svg.querySelectorAll('[marker-end]')].map((node) => node.getAttribute('marker-end') || '');
+    return ends.length > 0 && ends.every((value) => {
+      const id = value.replace(/^url\(#/, '').replace(/\)$/, '');
+      return Boolean(id && svg.querySelector(`#${CSS.escape(id)}`));
+    });
+  });
+  expect(markerOk).toBeTruthy();
+  await page.getByTestId('visual-lightbox-zoom-150').click();
+  await page.getByTestId('visual-lightbox-close').click();
+  await expect(lightbox).toBeHidden();
+
+  await page.locator('[data-formato="imagen"] .visual-target').click();
+  await expect(lightbox).toBeVisible();
+  await page.getByTestId('visual-lightbox-stage').click({ position: { x: 8, y: 8 } });
+  await expect(lightbox).toBeVisible();
+  await page.locator('.visual-lightbox-backdrop').click({ position: { x: 4, y: 4 } });
+  await expect(lightbox).toBeHidden();
 });
 
 test('ajustes, filtro por bloque y manifest válido', async ({ page, request }) => {

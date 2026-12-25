@@ -136,6 +136,13 @@ html[data-theme='dark'] .brand-mark { color: #12141a; }
   color: #fff;
 }
 html[data-theme='dark'] .btn-primary { color: #12141a; }
+.btn-primary.is-completada,
+.btn-primary[aria-pressed='true'] {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+html[data-theme='dark'] .btn-primary.is-completada,
+html[data-theme='dark'] .btn-primary[aria-pressed='true'] { color: #12141a; }
 .btn-ghost { background: transparent; }
 .btn-danger { border-color: var(--danger); color: var(--danger); }
 .btn[disabled] { opacity: 0.55; cursor: not-allowed; }
@@ -325,24 +332,150 @@ html[data-theme='dark'] .chip.active { color: #12141a; }
 
 .visual figure { margin: 0; }
 .visual figcaption { color: var(--ink-soft); margin-top: 8px; font-size: 0.92rem; }
-.visual svg { display: block; width: 100%; height: auto; }
+.visual-frame {
+  position: relative;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 46px 12px 12px;
+}
+html[data-theme='dark'] .visual-frame {
+  background: #f7f1e6;
+  color: #2b2418;
+}
+.visual-ampliar {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  color: var(--ink);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.visual-ready .visual-ampliar {
+  display: inline-flex;
+  align-items: center;
+}
+.visual-target {
+  min-height: 48px;
+}
+.visual-target.is-zoomable {
+  cursor: zoom-in;
+}
+.visual svg,
 .visual-target svg,
 .visual-target img,
-.visual-target video {
+.visual-target video,
+.visual-lightbox-content svg,
+.visual-lightbox-content img,
+.visual-lightbox-content video {
   display: block;
+  width: 100%;
   max-width: 100%;
-  max-height: 320px;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  background: transparent;
+}
+.visual-target.is-zoomable img,
+.visual-target.is-zoomable svg,
+.mermaid-box {
+  cursor: zoom-in;
+}
+.mermaid-box { overflow: visible; }
+.mermaid-box svg,
+.visual-target.mermaid-box svg {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0;
+}
+
+body.lightbox-open { overflow: hidden; }
+.visual-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+}
+.visual-lightbox[hidden] { display: none !important; }
+.visual-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 16, 12, 0.72);
+}
+.visual-lightbox-panel {
+  position: relative;
+  z-index: 1;
+  width: 92vw;
+  height: 90vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.visual-lightbox-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.visual-lightbox-zooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.visual-lightbox-zooms .btn {
+  min-height: 40px;
+  padding: 0 12px;
+}
+.visual-lightbox-zooms .btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+html[data-theme='dark'] .visual-lightbox-zooms .btn.active { color: #12141a; }
+.visual-lightbox-stage {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 12px;
+}
+html[data-theme='dark'] .visual-lightbox-stage {
+  background: #f7f1e6;
+}
+.visual-lightbox-content {
+  min-width: min-content;
+}
+.visual-lightbox-content.is-fit svg,
+.visual-lightbox-content.is-fit img,
+.visual-lightbox-content.is-fit video {
+  max-width: 100%;
+  max-height: calc(90vh - 120px);
   width: auto;
   height: auto;
   margin: 0 auto;
 }
-.mermaid-box { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.mermaid-box svg {
-  max-width: none !important;
-  max-height: none !important;
-  width: max-content !important;
-  min-width: 100%;
-  height: auto !important;
+.visual-lightbox-content.is-zoomed svg,
+.visual-lightbox-content.is-zoomed img,
+.visual-lightbox-content.is-zoomed video {
+  max-width: none;
+  max-height: none;
+  height: auto;
   margin: 0;
 }
 .prose a {

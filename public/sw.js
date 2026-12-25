@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'a-crecer-v1';
+const CACHE_VERSION = 'a-crecer-v2';
 const APP_SHELL = [
   './',
   './index.html',
