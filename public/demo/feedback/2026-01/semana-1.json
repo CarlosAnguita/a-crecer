@@ -1,0 +1,17 @@
+{
+  "entrega_id": "demo-2026-01-semana-1",
+  "comentarios": [
+    {
+      "bloque_id": "abierto-feynman",
+      "autor": "el profesor",
+      "fecha": "2026-01-05",
+      "markdown": "Comentario **demo** de feedback. Cuando haya una respuesta real, el equipo devolverá aquí una lectura breve del bloque."
+    },
+    {
+      "bloque_id": "intro-marco",
+      "autor": "Mentor de Carrera",
+      "fecha": "2026-01-05",
+      "markdown": "Feedback de ejemplo: conecta el marco con una decisión profesional concreta de esta semana."
+    }
+  ]
+}

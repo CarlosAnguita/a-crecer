@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-label="Tarjeta demo A crecer">
+  <rect width="960" height="420" rx="28" fill="#f4efe6"/>
+  <rect x="36" y="36" width="888" height="348" rx="24" fill="#3d5c4a"/>
+  <text x="80" y="120" fill="#f4efe6" font-family="Georgia, serif" font-size="28">Plantilla demo</text>
+  <text x="80" y="180" fill="#dce8e0" font-family="Georgia, serif" font-size="48">A crecer</text>
+  <text x="80" y="240" fill="#f4efe6" font-family="Georgia, serif" font-size="24">Cuatro semanas, un tema profundo</text>
+  <text x="80" y="300" fill="#dce8e0" font-family="sans-serif" font-size="18">Imagen de demostración · no contiene datos reales</text>
+  <circle cx="780" cy="210" r="78" fill="#dce8e0"/>
+  <path d="M780 268c0-46 0-72 0-98" stroke="#3d5c4a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M780 188c-28-4-46-24-50-50 28 4 46 22 50 50z" fill="#8fbfa3"/>
+  <path d="M780 176c28-8 46-28 50-54-28 8-46 26-50 54z" fill="#3d5c4a"/>
+  <circle cx="780" cy="148" r="9" fill="#b85c38"/>
+</svg>

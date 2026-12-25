@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "demo-2026-01-semana-2",
+  "mes": "2026-01",
+  "semana": 2,
+  "tipo": "practica",
+  "titulo": "Demo: bajar el marco a la semana",
+  "subtitulo": "Plantilla de la semana 2 — aplicación práctica",
+  "fecha_publicacion": "2026-01-11",
+  "tiempo_lectura_min": 12,
+  "autores": ["el profesor", "Mentor de Carrera"],
+  "resumen": "Entrega demo de práctica. Muestra cómo una idea del marco se convierte en una acción concreta de plantilla.",
+  "bloques": [
+    {
+      "id": "practica-texto",
+      "tipo": "texto",
+      "autor": "Mentor de Carrera",
+      "markdown": "La práctica de esta plantilla consiste en **una acción observable**. No hace falta un plan perfecto: hace falta un gesto que se pueda revisar el domingo siguiente."
+    },
+    {
+      "id": "practica-caso",
+      "tipo": "abierto",
+      "subtipo": "caso",
+      "titulo": "Caso ficticio",
+      "autor": "el profesor",
+      "consigna": "Describe una acción de 20 minutos que pondría a prueba el marco de esta plantilla.",
+      "placeholder": "Acción concreta de demostración…"
+    }
+  ]
+}

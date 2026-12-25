@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "demo-2026-01-semana-4",
+  "mes": "2026-01",
+  "semana": 4,
+  "tipo": "sintesis",
+  "titulo": "Demo: cerrar el mes con una síntesis",
+  "subtitulo": "Plantilla de la semana 4 — síntesis y cierre",
+  "fecha_publicacion": "2026-01-25",
+  "tiempo_lectura_min": 10,
+  "autores": ["el profesor", "Dinerín"],
+  "resumen": "Entrega demo de cierre. Recoge la pregunta inicial y deja una frase de salida.",
+  "bloques": [
+    {
+      "id": "sintesis-texto",
+      "tipo": "texto",
+      "autor": "el profesor",
+      "markdown": "El cierre no es un resumen escolar. Es una **decisión**: qué se conserva, qué se abandona y qué se practicará el mes siguiente."
+    },
+    {
+      "id": "sintesis-cierre",
+      "tipo": "checklist",
+      "titulo": "Cierre demo",
+      "autor": "Dinerín",
+      "pasos": [
+        { "id": "c1", "texto": "Releer la pregunta guía del mes." },
+        { "id": "c2", "texto": "Escribir una frase de salida." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="Brote animado">
+  <style>
+    .tallo { stroke-dasharray: 90; stroke-dashoffset: 90; animation: crecer 2.4s ease forwards infinite; }
+    .hoja { transform-origin: 120px 150px; animation: abrir 2.4s ease-in-out infinite; }
+    @keyframes crecer { to { stroke-dashoffset: 0; } }
+    @keyframes abrir { 0%, 100% { transform: scale(0.86); } 50% { transform: scale(1); } }
+  </style>
+  <rect width="240" height="240" rx="24" fill="#f4efe6"/>
+  <ellipse cx="120" cy="196" rx="46" ry="10" fill="#d9cdb8"/>
+  <path class="tallo" d="M120 190 C120 150, 120 120, 120 86" fill="none" stroke="#3d5c4a" stroke-width="8" stroke-linecap="round"/>
+  <g class="hoja">
+    <path d="M120 120 C90 118, 74 96, 72 74 C98 80, 114 98, 120 120Z" fill="#8fbfa3"/>
+    <path d="M120 108 C150 102, 168 82, 172 58 C146 66, 128 86, 120 108Z" fill="#3d5c4a"/>
+  </g>
+  <circle cx="120" cy="78" r="7" fill="#b85c38"/>
+</svg>

@@ -1,0 +1,9 @@
+{
+  "id": "2026-01",
+  "titulo": "Plantilla: estudiar un tema en cuatro semanas",
+  "bloque": "Método",
+  "objetivo": "Ensayar el ritmo mensual de A crecer con una entrega demo que recorre marco, práctica, herramientas y cierre.",
+  "estado": "activo",
+  "semanas": [1, 2, 3, 4],
+  "demo": true
+}
