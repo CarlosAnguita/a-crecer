@@ -38,6 +38,8 @@ En `CarlosAnguita/a-crecer-data`:
 
 Bloques soportados: `texto`, `callout`, `visual`, `quiz`, `diagnostico`, `abierto`, `checklist`.
 
+En una entrega, **Marcar entrega como completada** funciona como interruptor: un segundo toque la desmarca. Los bloques `visual` se ajustan al ancho disponible y se pueden abrir a pantalla completa para leerlos con zoom.
+
 ## Token mínimo
 
 Fine-grained token de GitHub con **Contents: Read and write** solo sobre `a-crecer-data`.
@@ -60,7 +62,7 @@ npx playwright install chrome
 npm run test:e2e
 ```
 
-Los tests unitarios cubren esquema, fusión por `actualizado_en`, puntuaciones de quiz/diagnóstico y desbloqueo de `puntos_clave`. Los E2E recorren desktop y móvil.
+Los tests unitarios cubren esquema, fusión por `actualizado_en`, el marcado reversible de una entrega, puntuaciones de quiz/diagnóstico y desbloqueo de `puntos_clave`. Los E2E recorren desktop y móvil, incluido el lightbox de visuales.
 
 ## Despliegue
 

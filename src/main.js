@@ -29,6 +29,7 @@ import { saveAndSync, syncAllRespuestas } from './lib/sync.js';
 import { currentTheme, initTheme, toggleTheme } from './lib/theme.js';
 import { testConnection } from './lib/github.js';
 import { hydrateVisuals, renderBlocks } from './ui/blocks.js';
+import { bindVisualLightbox, closeVisualLightbox, prepareVisualInteractions } from './ui/lightbox.js';
 
 const app = document.querySelector('#app');
 const autosaveTimers = new Map();
@@ -214,8 +215,8 @@ async function renderEntrega(mes, semana) {
         <div data-testid="bloques">${renderBlocks(entrega.bloques, respuestasDoc.respuestas, feedback)}</div>
         ${fuentesHtml(entrega.fuentes)}
         <div class="meta-row">
-          <button type="button" class="btn btn-primary" data-action="completar" data-testid="marcar-completada">
-            ${respuestasDoc.completada ? 'Entrega completada' : 'Marcar entrega como completada'}
+          <button type="button" class="btn btn-primary${respuestasDoc.completada ? ' is-completada' : ''}" data-action="completar" data-testid="marcar-completada" aria-pressed="${respuestasDoc.completada ? 'true' : 'false'}">
+            ${respuestasDoc.completada ? 'Entrega completada · Pulsar para desmarcar' : 'Marcar entrega como completada'}
           </button>
         </div>
         <nav class="nav-weeks">
@@ -300,6 +301,7 @@ function paint(options = {}) {
 }
 
 async function paintNow({ preserveScroll = false } = {}) {
+  closeVisualLightbox();
   autosaveTimers.forEach((timer) => clearTimeout(timer));
   autosaveTimers.clear();
   app.dataset.ready = 'false';
@@ -320,6 +322,8 @@ async function paintNow({ preserveScroll = false } = {}) {
       const view = await renderEntrega(route.mes, route.semana);
       app.innerHTML = shell(view.html, route);
       await hydrateVisuals(app, { entrega: view.entrega, token: getToken(), demo: view.demo });
+      prepareVisualInteractions(app);
+      bindVisualLightbox(app);
       bindEntrega(route, view.entrega);
     } else if (route.name === 'ajustes') {
       app.innerHTML = shell(renderAjustes(), route);
@@ -478,7 +482,8 @@ function bindEntrega(route, entrega) {
   const completar = app.querySelector('[data-action="completar"]');
   if (completar) {
     completar.addEventListener('click', async () => {
-      const next = markCompletada(loadLocalRespuestas(mes, semana, entrega.id), true);
+      const current = loadLocalRespuestas(mes, semana, entrega.id);
+      const next = markCompletada(current, !current.completada);
       next.entrega_id = entrega.id;
       await saveAndSync(mes, semana, next);
       await paint({ preserveScroll: true });
