@@ -70,6 +70,8 @@ export function saveLocalRespuestas(mes, semana, doc) {
   writeJson(respuestasKey(mes, semana), normalizeRespuestas(doc, doc && doc.entrega_id));
 }
 
+const syncListeners = new Set();
+
 export function getSyncState() {
   return (
     readJson(STORAGE.sync, null) || {
@@ -81,9 +83,21 @@ export function getSyncState() {
   );
 }
 
+export function onSyncStateChange(listener) {
+  syncListeners.add(listener);
+  return () => syncListeners.delete(listener);
+}
+
 export function setSyncState(partial) {
   const next = { ...getSyncState(), ...partial };
   writeJson(STORAGE.sync, next);
+  syncListeners.forEach((listener) => {
+    try {
+      listener(next);
+    } catch {
+      /* el indicador no debe romper el guardado */
+    }
+  });
   return next;
 }
 

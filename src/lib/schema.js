@@ -218,6 +218,13 @@ export function validateEntrega(data) {
       data.fuentes.forEach((fuente, index) => {
         if (!isObject(fuente) || !isNonEmptyString(fuente.titulo)) {
           push(errors, `fuentes[${index}]`, 'cada fuente necesita titulo');
+          return;
+        }
+        if (fuente.id !== undefined && !isNonEmptyString(fuente.id)) {
+          push(errors, `fuentes[${index}].id`, 'id debe ser un string no vacío');
+        }
+        if (fuente.extracto !== undefined && typeof fuente.extracto !== 'string') {
+          push(errors, `fuentes[${index}].extracto`, 'extracto debe ser un string');
         }
       });
     }

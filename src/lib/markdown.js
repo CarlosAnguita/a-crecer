@@ -17,7 +17,30 @@ const PURIFY_SVG = {
   ADD_ATTR: ['xmlns', 'viewBox', 'fill', 'stroke', 'class', 'id'],
 };
 
-export function renderMarkdown(markdown) {
+const REF_PATTERN = /\[ref:([A-Za-z0-9._:-]+)\]/g;
+
+export function indexFuentes(fuentes) {
+  const list = Array.isArray(fuentes) ? fuentes : [];
+  const byId = new Map();
+  list.forEach((fuente, index) => {
+    if (fuente && typeof fuente.id === 'string' && fuente.id.trim()) {
+      byId.set(fuente.id.trim(), { ...fuente, numero: index + 1 });
+    }
+  });
+  return { list, byId };
+}
+
+function injectRefChips(html, fuentes) {
+  const { byId } = indexFuentes(fuentes);
+  return String(html || '').replace(REF_PATTERN, (_, id) => {
+    const fuente = byId.get(id);
+    const numero = fuente ? fuente.numero : '?';
+    const title = fuente ? fuente.titulo : id;
+    return `<button type="button" class="ref-chip" data-ref-open="${escapeHtml(id)}" data-testid="ref-chip" title="${escapeHtml(title)}" aria-label="Ver referencia: ${escapeHtml(title)}">[${numero}]</button>`;
+  });
+}
+
+export function renderMarkdown(markdown, options = {}) {
   const raw = marked.parse(markdown || '', { async: false });
   const clean = DOMPurify.sanitize(raw, PURIFY_HTML);
   const wrapper = document.createElement('div');
@@ -29,7 +52,8 @@ export function renderMarkdown(markdown) {
       anchor.setAttribute('rel', 'noopener noreferrer');
     }
   });
-  return wrapper.innerHTML;
+  const html = wrapper.innerHTML;
+  return options.fuentes ? injectRefChips(html, options.fuentes) : html;
 }
 
 export function sanitizeSvg(svgText) {

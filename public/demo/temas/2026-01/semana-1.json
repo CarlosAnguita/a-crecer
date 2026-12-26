@@ -16,7 +16,7 @@
       "tipo": "texto",
       "titulo": "Por qué un mes, y no un atracón",
       "autor": "el profesor",
-      "markdown": "Esta es una **entrega demo**. No describe a ninguna persona real.\n\nUn tema profundo se entiende mejor cuando se recorre en cuatro tiempos:\n\n1. Marco y propósito\n2. Aplicación práctica\n3. Profundización y herramientas\n4. Síntesis y cierre\n\n> La prisa acumula páginas. El ritmo semanal acumula criterio.\n\n| Semana | Pregunta guía |\n| --- | --- |\n| 1 | ¿Para qué quiero este tema? |\n| 2 | ¿Cómo lo uso el lunes? |\n| 3 | ¿Qué herramienta me falta? |\n| 4 | ¿Qué me llevo? |\n\nUn recordatorio en código de estudio: `objetivo -> práctica -> revisión`.\n\nMás contexto en la [guía de GitHub Pages](https://docs.github.com/es/pages)."
+      "markdown": "Esta es una **entrega demo**. No describe a ninguna persona real.\n\nUn tema profundo se entiende mejor cuando se recorre en cuatro tiempos [ref:plantilla]:\n\n1. Marco y propósito\n2. Aplicación práctica\n3. Profundización y herramientas\n4. Síntesis y cierre\n\n> La prisa acumula páginas. El ritmo semanal acumula criterio.\n\n| Semana | Pregunta guía |\n| --- | --- |\n| 1 | ¿Para qué quiero este tema? |\n| 2 | ¿Cómo lo uso el lunes? |\n| 3 | ¿Qué herramienta me falta? |\n| 4 | ¿Qué me llevo? |\n\nUn recordatorio en código de estudio: `objetivo -> práctica -> revisión`.\n\nMás contexto en la [guía de GitHub Pages](https://docs.github.com/es/pages) [ref:pages]."
     },
     {
       "id": "callout-clave",
@@ -24,7 +24,7 @@
       "variante": "clave",
       "titulo": "Idea fuerza",
       "autor": "Mentor de Carrera",
-      "markdown": "Elige **una** pregunta profesional que este mes deba responder. Si no cabe en una frase, todavía es demasiado ancha."
+      "markdown": "Elige **una** pregunta profesional que este mes deba responder. Si no cabe en una frase, todavía es demasiado ancha. [ref:plantilla]"
     },
     {
       "id": "callout-ejemplo",
@@ -172,13 +172,17 @@
   ],
   "fuentes": [
     {
+      "id": "pages",
       "titulo": "GitHub Pages — documentación",
       "url": "https://docs.github.com/es/pages",
-      "nota": "Referencia técnica de despliegue, no una fuente del tema demo."
+      "nota": "Referencia técnica de despliegue, no una fuente del tema demo.",
+      "extracto": "GitHub Pages publica un sitio estático a partir de un repositorio. En esta plantilla solo sirve como **ejemplo de fuente externa**, no como contenido del tema."
     },
     {
+      "id": "plantilla",
       "titulo": "Plantilla interna A crecer",
-      "nota": "Fuente ficticia de la entrega de demostración."
+      "nota": "Fuente ficticia de la entrega de demostración.",
+      "extracto": "Un mes de formación se recorre en **cuatro entregas**. La semana 1 fija el marco; las siguientes practican, profundizan y cierran. Esta cita es inventada para ensayar el visor de referencias."
     }
   ]
 }

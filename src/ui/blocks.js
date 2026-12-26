@@ -29,19 +29,19 @@ function feedbackHtml(comentarios) {
     .join('');
 }
 
-function renderTexto(block) {
+function renderTexto(block, fuentes) {
   return `
     <article class="block" data-block-id="${escapeHtml(block.id)}" data-testid="block-texto" data-tipo="texto">
       ${block.titulo || block.autor ? blockTitle(block, '') : autorTag(block.autor)}
-      <div class="prose">${renderMarkdown(block.markdown)}</div>
+      <div class="prose">${renderMarkdown(block.markdown, { fuentes })}</div>
     </article>`;
 }
 
-function renderCallout(block) {
+function renderCallout(block, fuentes) {
   return `
     <article class="block callout callout-${escapeHtml(block.variante)}" data-block-id="${escapeHtml(block.id)}" data-testid="block-callout" data-tipo="callout">
       ${blockTitle(block, block.variante)}
-      <div class="prose">${renderMarkdown(block.markdown)}</div>
+      <div class="prose">${renderMarkdown(block.markdown, { fuentes })}</div>
     </article>`;
 }
 
@@ -192,40 +192,41 @@ function renderChecklist(block, respuesta) {
     </article>`;
 }
 
-export function renderBlocks(bloques, respuestas, feedback) {
+export function renderBlock(block, respuesta, feedback, fuentes) {
   const mapa = (feedback && feedback.comentarios) || [];
+  let html = '';
+  switch (block.tipo) {
+    case 'texto':
+      html = renderTexto(block, fuentes);
+      break;
+    case 'callout':
+      html = renderCallout(block, fuentes);
+      break;
+    case 'visual':
+      html = renderVisualShell(block);
+      break;
+    case 'quiz':
+      html = renderQuiz(block, respuesta);
+      break;
+    case 'diagnostico':
+      html = renderDiagnostico(block, respuesta);
+      break;
+    case 'abierto':
+      html = renderAbierto(block, respuesta);
+      break;
+    case 'checklist':
+      html = renderChecklist(block, respuesta);
+      break;
+    default:
+      html = `<article class="block"><p>Bloque no soportado: ${escapeHtml(block.tipo)}</p></article>`;
+  }
+  const comments = mapa.filter((item) => item.bloque_id === block.id);
+  return html.replace('</article>', `${feedbackHtml(comments)}</article>`);
+}
+
+export function renderBlocks(bloques, respuestas, feedback, fuentes) {
   return bloques
-    .map((block) => {
-      const respuesta = respuestas && respuestas[block.id];
-      let html = '';
-      switch (block.tipo) {
-        case 'texto':
-          html = renderTexto(block);
-          break;
-        case 'callout':
-          html = renderCallout(block);
-          break;
-        case 'visual':
-          html = renderVisualShell(block);
-          break;
-        case 'quiz':
-          html = renderQuiz(block, respuesta);
-          break;
-        case 'diagnostico':
-          html = renderDiagnostico(block, respuesta);
-          break;
-        case 'abierto':
-          html = renderAbierto(block, respuesta);
-          break;
-        case 'checklist':
-          html = renderChecklist(block, respuesta);
-          break;
-        default:
-          html = `<article class="block"><p>Bloque no soportado: ${escapeHtml(block.tipo)}</p></article>`;
-      }
-      const comments = mapa.filter((item) => item.bloque_id === block.id);
-      return html.replace('</article>', `${feedbackHtml(comments)}</article>`);
-    })
+    .map((block) => renderBlock(block, respuestas && respuestas[block.id], feedback, fuentes))
     .join('');
 }
 
