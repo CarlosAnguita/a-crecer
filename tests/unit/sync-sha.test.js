@@ -59,7 +59,8 @@ describe('sincronización de respuestas existentes y sha', () => {
         expect(href).toContain('nocache=');
         expect(options.cache).toBe('no-store');
         expect(headers.Accept).toBe('application/vnd.github+json');
-        expect(headers['Cache-Control']).toBe('no-cache');
+        expect(headers['Cache-Control']).toBeUndefined();
+        expect(headers.Pragma).toBeUndefined();
         return jsonResponse(200, {
           sha: currentSha,
           encoding: 'base64',

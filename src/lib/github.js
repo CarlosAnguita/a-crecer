@@ -9,13 +9,23 @@ export class GitHubError extends Error {
   }
 }
 
+const GITHUB_CORS_ALLOWED_HEADERS = new Set([
+  'accept',
+  'authorization',
+  'content-type',
+  'x-github-api-version',
+]);
+
 function headers(token, extra = {}) {
-  return {
+  const merged = {
     Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${token}`,
     'X-GitHub-Api-Version': '2022-11-28',
     ...extra,
   };
+  return Object.fromEntries(
+    Object.entries(merged).filter(([name]) => GITHUB_CORS_ALLOWED_HEADERS.has(name.toLowerCase())),
+  );
 }
 
 function contentsUrl(path, { bustCache = false } = {}) {
@@ -67,8 +77,6 @@ export async function getRepoFileMeta(token, path) {
     cache: 'no-store',
     headers: {
       Accept: 'application/vnd.github+json',
-      'Cache-Control': 'no-cache',
-      Pragma: 'no-cache',
     },
   });
   if (response.status === 404) return null;
@@ -97,8 +105,6 @@ export async function getRepoFileSnapshot(token, path) {
     cache: 'no-store',
     headers: {
       Accept: 'application/vnd.github+json',
-      'Cache-Control': 'no-cache',
-      Pragma: 'no-cache',
     },
   });
   if (response.status === 404) {
@@ -123,8 +129,6 @@ export async function getRepoFileSnapshot(token, path) {
       cache: 'no-store',
       headers: {
         Accept: 'application/vnd.github.raw',
-        'Cache-Control': 'no-cache',
-        Pragma: 'no-cache',
       },
     });
     if (!raw.ok) await parseError(raw);
