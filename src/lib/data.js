@@ -1,6 +1,6 @@
 import { DEMO_MES } from './constants.js';
 import { loadDemoJson } from './assets.js';
-import { getRepoFileJson } from './github.js';
+import { getRepoFileJson, getRepoFileSnapshot } from './github.js';
 import { formatSchemaErrors, validateEntrega, validateIndex, validateTema } from './schema.js';
 import { mergeRespuestas } from './merge.js';
 import { getToken, loadLocalRespuestas, readCacheData, saveLocalRespuestas, setCache } from './storage.js';
@@ -95,7 +95,8 @@ export async function loadRespuestas(mes, semana, entregaId) {
   const token = getToken();
   if (!token || !navigator.onLine) return local;
   try {
-    const remote = await getRepoFileJson(token, `respuestas/${mes}/semana-${semana}.json`);
+    const snapshot = await getRepoFileSnapshot(token, `respuestas/${mes}/semana-${semana}.json`);
+    const remote = snapshot.data;
     if (!remote) return local;
     const merged = mergeRespuestas(local, remote);
     saveLocalRespuestas(mes, semana, merged);

@@ -48,6 +48,8 @@ test('la entrega demo ejercita los 7 bloques, puntos clave y completado', async 
   await expect(page.getByTestId('block-abierto')).toBeVisible();
   await expect(page.getByTestId('block-checklist')).toBeVisible();
   await expect(page.getByTestId('fuentes')).toBeVisible();
+  await expect(page.getByTestId('ref-chip').first()).toBeVisible();
+  await expect(page.getByTestId('ver-extracto').first()).toBeVisible();
   await expect(page.getByTestId('feedback-abierto-feynman')).toBeVisible();
 
   await expect(page.locator('[data-formato="mermaid"] svg')).toBeVisible({ timeout: 20_000 });
@@ -203,6 +205,33 @@ test('los visuales se ven completos y el lightbox abre, hace zoom y cierra', asy
   await expect(lightbox).toBeVisible();
   await page.locator('.visual-lightbox-backdrop').click({ position: { x: 4, y: 4 } });
   await expect(lightbox).toBeHidden();
+});
+
+test('el visor de referencias abre extractos desde el chip y desde Fuentes', async ({ page }) => {
+  await page.goto('./#/entrega/2026-01/1');
+  await expect(page.locator('#app')).toHaveAttribute('data-ready', 'true');
+  await expect(page.getByTestId('ref-chip').first()).toBeVisible();
+
+  await page.getByTestId('ref-chip').first().click();
+  const viewer = page.getByTestId('ref-viewer');
+  await expect(viewer).toBeVisible();
+  await expect(page.getByTestId('ref-viewer-title')).toContainText('Plantilla interna A crecer');
+  await expect(page.getByTestId('ref-viewer-extracto')).toContainText('cuatro entregas');
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+
+  await page.getByTestId('ver-extracto').first().click();
+  await expect(viewer).toBeVisible();
+  await expect(page.getByTestId('ref-viewer-title')).toContainText('GitHub Pages');
+  await expect(page.getByTestId('ref-viewer-extracto')).toContainText('ejemplo de fuente externa');
+  await expect(page.getByTestId('ref-viewer-url')).toContainText('Abrir fuente original');
+  await page.getByTestId('ref-viewer-close').click();
+  await expect(viewer).toBeHidden();
+
+  await page.getByTestId('ver-extracto').nth(1).click();
+  await expect(viewer).toBeVisible();
+  await page.locator('.ref-viewer-backdrop').click({ position: { x: 4, y: 4 } });
+  await expect(viewer).toBeHidden();
 });
 
 test('ajustes, filtro por bloque y manifest válido', async ({ page, request }) => {

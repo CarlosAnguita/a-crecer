@@ -18,13 +18,15 @@ function headers(token, extra = {}) {
   };
 }
 
-function contentsUrl(path) {
+function contentsUrl(path, { bustCache = false } = {}) {
   const encoded = path
     .split('/')
     .filter(Boolean)
     .map(encodeURIComponent)
     .join('/');
-  return `${GITHUB_API}/repos/${DATA_OWNER}/${DATA_REPO}/contents/${encoded}`;
+  const url = `${GITHUB_API}/repos/${DATA_OWNER}/${DATA_REPO}/contents/${encoded}`;
+  if (!bustCache) return url;
+  return `${url}?nocache=${Date.now()}`;
 }
 
 async function parseError(response) {
@@ -39,16 +41,36 @@ async function parseError(response) {
   throw new GitHubError(message, response.status, body);
 }
 
+function decodeGitHubContent(meta) {
+  if (!meta || meta.content == null) return '';
+  if (meta.encoding && meta.encoding !== 'base64') return String(meta.content);
+  const cleaned = String(meta.content).replace(/\s/g, '');
+  if (!cleaned) return '';
+  const binary = atob(cleaned);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
 export async function githubRequest(token, path, options = {}) {
-  const response = await fetch(contentsUrl(path), {
-    ...options,
-    headers: headers(token, options.headers),
+  const { bustCache = false, cache, headers: extraHeaders, ...rest } = options;
+  const response = await fetch(contentsUrl(path, { bustCache }), {
+    cache: cache || (bustCache ? 'no-store' : 'default'),
+    ...rest,
+    headers: headers(token, extraHeaders),
   });
   return response;
 }
 
 export async function getRepoFileMeta(token, path) {
-  const response = await githubRequest(token, path);
+  const response = await githubRequest(token, path, {
+    bustCache: true,
+    cache: 'no-store',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      'Cache-Control': 'no-cache',
+      Pragma: 'no-cache',
+    },
+  });
   if (response.status === 404) return null;
   if (!response.ok) await parseError(response);
   return response.json();
@@ -67,6 +89,53 @@ export async function getRepoFileJson(token, path) {
   const text = await getRepoFileText(token, path);
   if (text == null) return null;
   return JSON.parse(text);
+}
+
+export async function getRepoFileSnapshot(token, path) {
+  const response = await githubRequest(token, path, {
+    bustCache: true,
+    cache: 'no-store',
+    headers: {
+      Accept: 'application/vnd.github+json',
+      'Cache-Control': 'no-cache',
+      Pragma: 'no-cache',
+    },
+  });
+  if (response.status === 404) {
+    return { exists: false, sha: null, data: null };
+  }
+  if (!response.ok) await parseError(response);
+
+  const meta = await response.json();
+  const sha = meta && typeof meta.sha === 'string' && meta.sha ? meta.sha : null;
+  if (!sha) {
+    throw new GitHubError(
+      'GitHub no devolvió el sha actual del archivo. Reintenta la sincronización.',
+      response.status,
+      meta,
+    );
+  }
+
+  let text = decodeGitHubContent(meta);
+  if (!text && sha) {
+    const raw = await githubRequest(token, path, {
+      bustCache: true,
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/vnd.github.raw',
+        'Cache-Control': 'no-cache',
+        Pragma: 'no-cache',
+      },
+    });
+    if (!raw.ok) await parseError(raw);
+    text = await raw.text();
+  }
+
+  return {
+    exists: true,
+    sha,
+    data: text ? JSON.parse(text) : null,
+  };
 }
 
 export async function getRepoFileBlob(token, path) {
@@ -105,6 +174,7 @@ export async function putRepoFileJson(token, path, data, sha, message) {
 export async function testConnection(token) {
   const response = await fetch(`${GITHUB_API}/repos/${DATA_OWNER}/${DATA_REPO}`, {
     headers: headers(token),
+    cache: 'no-store',
   });
   if (!response.ok) await parseError(response);
   const repo = await response.json();

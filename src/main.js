@@ -22,14 +22,22 @@ import {
   getToken,
   importLocalBackup,
   loadLocalRespuestas,
+  onSyncStateChange,
   saveLocalRespuestas,
   setToken,
 } from './lib/storage.js';
-import { saveAndSync, syncAllRespuestas } from './lib/sync.js';
+import {
+  bindSyncFlushOnHide,
+  flushRespuestaSync,
+  onRespuestasSynced,
+  saveAndSync,
+  syncAllRespuestas,
+} from './lib/sync.js';
 import { currentTheme, initTheme, toggleTheme } from './lib/theme.js';
 import { testConnection } from './lib/github.js';
-import { hydrateVisuals, renderBlocks } from './ui/blocks.js';
+import { hydrateVisuals, renderBlock, renderBlocks } from './ui/blocks.js';
 import { bindVisualLightbox, closeVisualLightbox, prepareVisualInteractions } from './ui/lightbox.js';
+import { bindRefViewer, closeRefViewer } from './ui/refs.js';
 
 const app = document.querySelector('#app');
 const autosaveTimers = new Map();
@@ -71,6 +79,7 @@ function shell(content, route) {
             <a class="btn btn-ghost" href="#/">Inicio</a>
             <a class="btn btn-ghost" href="#/ajustes">Ajustes</a>
           </nav>
+          <span class="sync-pill" data-testid="sync-indicator" hidden></span>
           <button type="button" class="icon-btn" data-action="theme" data-testid="theme-toggle" aria-label="Cambiar tema claro u oscuro">${theme === 'dark' ? '☀' : '☾'}</button>
         </div>
       </header>
@@ -97,6 +106,7 @@ async function renderHome(filter = '') {
   const progress = activo ? temaProgress(activo) : null;
   const general = overallProgress(temas);
   const bloques = bloquesDisponibles(index);
+  lastHomeTemas = temas;
   const filtrados = filter ? temas.filter((tema) => tema.bloque === filter) : temas;
 
   const weeks = progress
@@ -116,19 +126,7 @@ async function renderHome(filter = '') {
     })
     .join('');
 
-  const archivo = filtrados
-    .map((tema) => {
-      const p = temaProgress(tema);
-      return `<a class="card tema-item" href="#/tema/${escapeHtml(tema.id)}">
-        <div>
-          <div class="kicker">${escapeHtml(tema.bloque)}</div>
-          <strong>${escapeHtml(tema.titulo)}</strong>
-          <div class="muted">${escapeHtml(tema.id)} · ${p.completadas}/${p.publicadas} semanas completadas</div>
-        </div>
-        <span>${p.porcentaje}%</span>
-      </a>`;
-    })
-    .join('');
+  const archivo = temaListHtml(filtrados);
 
   return `
     ${demoBanner(demo)}
@@ -154,7 +152,7 @@ async function renderHome(filter = '') {
       </div>
       <h3>Archivo de temas</h3>
       <div class="filters">${chips}</div>
-      <div class="tema-list">${archivo || '<p class="muted">No hay temas en este bloque.</p>'}</div>
+      <div class="tema-list">${archivo}</div>
     </section>`;
 }
 
@@ -175,14 +173,34 @@ async function renderTema(mes) {
     </article>`;
 }
 
+function temaItemHtml(tema) {
+  const p = temaProgress(tema);
+  return `<a class="card tema-item" href="#/tema/${escapeHtml(tema.id)}" data-bloque="${escapeHtml(tema.bloque || '')}">
+        <div>
+          <div class="kicker">${escapeHtml(tema.bloque)}</div>
+          <strong>${escapeHtml(tema.titulo)}</strong>
+          <div class="muted">${escapeHtml(tema.id)} · ${p.completadas}/${p.publicadas} semanas completadas</div>
+        </div>
+        <span>${p.porcentaje}%</span>
+      </a>`;
+}
+
+function temaListHtml(temas) {
+  if (!temas || temas.length === 0) return '<p class="muted">No hay temas en este bloque.</p>';
+  return temas.map((tema) => temaItemHtml(tema)).join('');
+}
+
 function fuentesHtml(fuentes) {
   if (!fuentes || fuentes.length === 0) return '';
   const items = fuentes
-    .map((fuente) => {
+    .map((fuente, index) => {
       const title = fuente.url
         ? `<a href="${escapeHtml(fuente.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(fuente.titulo)}</a>`
         : escapeHtml(fuente.titulo);
-      return `<li>${title}${fuente.nota ? ` — ${escapeHtml(fuente.nota)}` : ''}</li>`;
+      const extractoBtn = fuente.extracto
+        ? ` <button type="button" class="btn btn-ghost ref-extracto-btn" data-ref-open="${escapeHtml(fuente.id || '')}" data-fuente-index="${index}" data-testid="ver-extracto">Ver extracto</button>`
+        : '';
+      return `<li>${title}${fuente.nota ? ` — ${escapeHtml(fuente.nota)}` : ''}${extractoBtn}</li>`;
     })
     .join('');
   return `<section class="card fuentes" data-testid="fuentes"><h3>Fuentes</h3><ul>${items}</ul></section>`;
@@ -192,12 +210,14 @@ async function renderEntrega(mes, semana) {
   const { data: entrega, demo } = await loadEntrega(mes, semana);
   const feedback = (await loadFeedback(mes, semana)).data;
   const respuestasDoc = await loadRespuestas(mes, semana, entrega.id);
+  currentEntregaView = { mes, semana, entrega, demo, feedback, fuentes: entrega.fuentes || [] };
   const prev = semana > 1 ? `#/entrega/${mes}/${semana - 1}` : '';
   const next = semana < 4 ? `#/entrega/${mes}/${semana + 1}` : '';
 
   return {
     entrega,
     demo,
+    feedback,
     html: `
       ${demoBanner(demo)}
       <article data-testid="entrega">
@@ -212,7 +232,7 @@ async function renderEntrega(mes, semana) {
           </div>
           <p>${escapeHtml(entrega.resumen)}</p>
         </header>
-        <div data-testid="bloques">${renderBlocks(entrega.bloques, respuestasDoc.respuestas, feedback)}</div>
+        <div data-testid="bloques">${renderBlocks(entrega.bloques, respuestasDoc.respuestas, feedback, entrega.fuentes)}</div>
         ${fuentesHtml(entrega.fuentes)}
         <div class="meta-row">
           <button type="button" class="btn btn-primary${respuestasDoc.completada ? ' is-completada' : ''}" data-action="completar" data-testid="marcar-completada" aria-pressed="${respuestasDoc.completada ? 'true' : 'false'}">
@@ -266,6 +286,8 @@ function renderAjustes() {
 
 let lastRouteKey = '';
 let paintChain = Promise.resolve();
+let currentEntregaView = null;
+let lastHomeTemas = [];
 
 function routeKey(route) {
   return JSON.stringify(route);
@@ -302,6 +324,7 @@ function paint(options = {}) {
 
 async function paintNow({ preserveScroll = false } = {}) {
   closeVisualLightbox();
+  closeRefViewer();
   autosaveTimers.forEach((timer) => clearTimeout(timer));
   autosaveTimers.clear();
   app.dataset.ready = 'false';
@@ -314,9 +337,11 @@ async function paintNow({ preserveScroll = false } = {}) {
   }
   try {
     if (route.name === 'inicio') {
+      currentEntregaView = null;
       const filter = sessionStorage.getItem('acrecer.filter') || '';
       app.innerHTML = shell(await renderHome(filter), route);
     } else if (route.name === 'tema') {
+      currentEntregaView = null;
       app.innerHTML = shell(await renderTema(route.mes), route);
     } else if (route.name === 'entrega') {
       const view = await renderEntrega(route.mes, route.semana);
@@ -324,10 +349,14 @@ async function paintNow({ preserveScroll = false } = {}) {
       await hydrateVisuals(app, { entrega: view.entrega, token: getToken(), demo: view.demo });
       prepareVisualInteractions(app);
       bindVisualLightbox(app);
+      bindRefViewer(app, view.entrega.fuentes);
       bindEntrega(route, view.entrega);
     } else if (route.name === 'ajustes') {
+      currentEntregaView = null;
       app.innerHTML = shell(renderAjustes(), route);
       bindAjustes();
+    } else {
+      currentEntregaView = null;
     }
   } catch (error) {
     app.innerHTML = shell(`<div class="card error-box" data-testid="error"><h2>No se pudo cargar</h2><p>${escapeHtml(error.message)}</p></div>`, route);
@@ -336,23 +365,122 @@ async function paintNow({ preserveScroll = false } = {}) {
   restoreDrafts(drafts);
   lastRouteKey = routeKey(route);
   window.scrollTo(0, y);
+  updateSyncIndicator();
   app.dataset.ready = 'true';
+}
+
+function syncIndicatorLabel(sync = getSyncState()) {
+  if (!getToken()) return '';
+  if (sync.estado === 'guardando' || sync.estado === 'pendiente') return 'Guardando…';
+  if (sync.estado === 'offline' || sync.estado === 'error') return 'Pendiente offline';
+  if (sync.estado === 'ok') return 'Sincronizado';
+  return '';
+}
+
+function updateSyncIndicator(sync = getSyncState()) {
+  const pill = app.querySelector('[data-testid="sync-indicator"]');
+  if (!pill) return;
+  const label = syncIndicatorLabel(sync);
+  pill.hidden = !label;
+  pill.textContent = label;
+  pill.dataset.estado = sync.estado || '';
+  const ajustesEstado = app.querySelector('[data-testid="sync-estado"]');
+  if (ajustesEstado) {
+    ajustesEstado.innerHTML = `<strong>Estado:</strong> ${escapeHtml(sync.estado)} — ${escapeHtml(sync.mensaje || '')}`;
+  }
+}
+
+function replaceInteractiveBlock(bloqueId) {
+  if (!currentEntregaView) return;
+  const block = (currentEntregaView.entrega.bloques || []).find((item) => item.id === bloqueId);
+  if (!block || block.tipo === 'visual' || block.tipo === 'texto' || block.tipo === 'callout') return;
+  const article = app.querySelector(`[data-block-id="${bloqueId}"]`);
+  if (!article) return;
+  const drafts = captureDrafts();
+  const doc = loadLocalRespuestas(
+    currentEntregaView.mes,
+    currentEntregaView.semana,
+    currentEntregaView.entrega.id,
+  );
+  const wrap = document.createElement('div');
+  wrap.innerHTML = renderBlock(
+    block,
+    doc.respuestas[block.id],
+    currentEntregaView.feedback,
+    currentEntregaView.fuentes,
+  ).trim();
+  const next = wrap.firstElementChild;
+  if (!next) return;
+  article.replaceWith(next);
+  restoreDrafts(drafts);
+  bindEntregaBlock(next, currentEntregaView);
+}
+
+function updateCompletarButton(doc) {
+  const completar = app.querySelector('[data-action="completar"]');
+  if (!completar || !doc) return;
+  completar.classList.toggle('is-completada', Boolean(doc.completada));
+  completar.setAttribute('aria-pressed', doc.completada ? 'true' : 'false');
+  completar.textContent = doc.completada
+    ? 'Entrega completada · Pulsar para desmarcar'
+    : 'Marcar entrega como completada';
+}
+
+function applyQuizSelection(button) {
+  const pregunta = button.closest('.quiz-pregunta');
+  if (!pregunta) return;
+  pregunta.querySelectorAll('.quiz-option').forEach((option) => option.classList.remove('selected'));
+  button.classList.add('selected');
+}
+
+function refreshEntregaFromLocal({ preserveFocus = true } = {}) {
+  if (!currentEntregaView) return;
+  const route = parseRoute();
+  if (route.name !== 'entrega') return;
+  if (route.mes !== currentEntregaView.mes || route.semana !== currentEntregaView.semana) return;
+  const active = preserveFocus ? document.activeElement : null;
+  const activeBlockId = active && active.closest ? active.closest('[data-block-id]')?.dataset.blockId : '';
+  const doc = loadLocalRespuestas(
+    currentEntregaView.mes,
+    currentEntregaView.semana,
+    currentEntregaView.entrega.id,
+  );
+  (currentEntregaView.entrega.bloques || []).forEach((block) => {
+    if (block.tipo === 'visual' || block.tipo === 'texto' || block.tipo === 'callout') return;
+    if (preserveFocus && activeBlockId && block.id === activeBlockId) return;
+    replaceInteractiveBlock(block.id);
+  });
+  updateCompletarButton(doc);
 }
 
 function persistAndRefresh(mes, semana, entrega, mutator) {
   const current = loadLocalRespuestas(mes, semana, entrega.id);
   const next = mutator(current);
   saveLocalRespuestas(mes, semana, next);
+  saveAndSync(mes, semana, next);
   return next;
 }
 
 function bindEntrega(route, entrega) {
-  const { mes, semana } = route;
+  currentEntregaView = {
+    ...(currentEntregaView || {}),
+    mes: route.mes,
+    semana: route.semana,
+    entrega,
+  };
+  bindEntregaBlock(app, { mes: route.mes, semana: route.semana, entrega });
+}
 
-  app.querySelectorAll('[data-quiz]').forEach((button) => {
-    button.addEventListener('click', async () => {
+function bindEntregaBlock(root, view) {
+  const { mes, semana, entrega } = view;
+
+  root.querySelectorAll('[data-quiz]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const bloqueId = button.dataset.quiz;
+      const wasReviewed = Boolean(
+        (loadLocalRespuestas(mes, semana, entrega.id).respuestas[bloqueId] || {}).revisado,
+      );
       persistAndRefresh(mes, semana, entrega, (doc) => {
-        const bloqueId = button.dataset.quiz;
         const prev = (doc.respuestas[bloqueId] && doc.respuestas[bloqueId].seleccion) || {};
         return touchRespuesta(doc, bloqueId, {
           tipo: 'quiz',
@@ -360,24 +488,24 @@ function bindEntrega(route, entrega) {
           revisado: false,
         });
       });
-      await paint({ preserveScroll: true });
+      if (wasReviewed) replaceInteractiveBlock(bloqueId);
+      else applyQuizSelection(button);
     });
   });
 
-  app.querySelectorAll('[data-quiz-revisar]').forEach((button) => {
-    button.addEventListener('click', async () => {
+  root.querySelectorAll('[data-quiz-revisar]').forEach((button) => {
+    button.addEventListener('click', () => {
       persistAndRefresh(mes, semana, entrega, (doc) => {
         const bloqueId = button.dataset.quizRevisar;
         const prev = doc.respuestas[bloqueId] || { seleccion: {} };
         return touchRespuesta(doc, bloqueId, { ...prev, tipo: 'quiz', revisado: true });
       });
-      await saveAndSync(mes, semana, loadLocalRespuestas(mes, semana, entrega.id));
-      await paint({ preserveScroll: true });
+      replaceInteractiveBlock(button.dataset.quizRevisar);
     });
   });
 
-  app.querySelectorAll('[data-quiz-reintentar]').forEach((button) => {
-    button.addEventListener('click', async () => {
+  root.querySelectorAll('[data-quiz-reintentar]').forEach((button) => {
+    button.addEventListener('click', () => {
       persistAndRefresh(mes, semana, entrega, (doc) =>
         touchRespuesta(doc, button.dataset.quizReintentar, {
           tipo: 'quiz',
@@ -385,12 +513,12 @@ function bindEntrega(route, entrega) {
           revisado: false,
         }),
       );
-      await paint({ preserveScroll: true });
+      replaceInteractiveBlock(button.dataset.quizReintentar);
     });
   });
 
-  app.querySelectorAll('[data-diag]').forEach((button) => {
-    button.addEventListener('click', async () => {
+  root.querySelectorAll('[data-diag]').forEach((button) => {
+    button.addEventListener('click', () => {
       persistAndRefresh(mes, semana, entrega, (doc) => {
         const bloqueId = button.dataset.diag;
         const prev = (doc.respuestas[bloqueId] && doc.respuestas[bloqueId].valores) || {};
@@ -399,12 +527,11 @@ function bindEntrega(route, entrega) {
           valores: { ...prev, [button.dataset.item]: Number(button.dataset.valor) },
         });
       });
-      await saveAndSync(mes, semana, loadLocalRespuestas(mes, semana, entrega.id));
-      await paint({ preserveScroll: true });
+      replaceInteractiveBlock(button.dataset.diag);
     });
   });
 
-  app.querySelectorAll('[data-abierto]').forEach((textarea) => {
+  root.querySelectorAll('[data-abierto]').forEach((textarea) => {
     textarea.addEventListener('input', () => {
       const bloqueId = textarea.dataset.abierto;
       clearTimeout(autosaveTimers.get(bloqueId));
@@ -428,8 +555,8 @@ function bindEntrega(route, entrega) {
     });
   });
 
-  app.querySelectorAll('[data-abierto-guardar]').forEach((button) => {
-    button.addEventListener('click', async () => {
+  root.querySelectorAll('[data-abierto-guardar]').forEach((button) => {
+    button.addEventListener('click', () => {
       const bloqueId = button.dataset.abiertoGuardar;
       clearTimeout(autosaveTimers.get(bloqueId));
       autosaveTimers.delete(bloqueId);
@@ -442,13 +569,12 @@ function bindEntrega(route, entrega) {
           guardada: isNonEmptyAnswer(texto),
         }),
       );
-      await saveAndSync(mes, semana, loadLocalRespuestas(mes, semana, entrega.id));
-      await paint({ preserveScroll: true });
+      replaceInteractiveBlock(bloqueId);
     });
   });
 
-  app.querySelectorAll('[data-check]').forEach((input) => {
-    input.addEventListener('change', async () => {
+  root.querySelectorAll('[data-check]').forEach((input) => {
+    input.addEventListener('change', () => {
       persistAndRefresh(mes, semana, entrega, (doc) => {
         const bloqueId = input.dataset.check;
         const prev = (doc.respuestas[bloqueId] && doc.respuestas[bloqueId].marcados) || {};
@@ -459,13 +585,12 @@ function bindEntrega(route, entrega) {
           notas,
         });
       });
-      await saveAndSync(mes, semana, loadLocalRespuestas(mes, semana, entrega.id));
-      await paint({ preserveScroll: true });
+      replaceInteractiveBlock(input.dataset.check);
     });
   });
 
-  app.querySelectorAll('[data-check-notas]').forEach((textarea) => {
-    textarea.addEventListener('change', async () => {
+  root.querySelectorAll('[data-check-notas]').forEach((textarea) => {
+    textarea.addEventListener('change', () => {
       persistAndRefresh(mes, semana, entrega, (doc) => {
         const bloqueId = textarea.dataset.checkNotas;
         const prev = doc.respuestas[bloqueId] || {};
@@ -475,18 +600,17 @@ function bindEntrega(route, entrega) {
           notas: textarea.value,
         });
       });
-      await saveAndSync(mes, semana, loadLocalRespuestas(mes, semana, entrega.id));
     });
   });
 
-  const completar = app.querySelector('[data-action="completar"]');
+  const completar = root.querySelector('[data-action="completar"]');
   if (completar) {
-    completar.addEventListener('click', async () => {
+    completar.addEventListener('click', () => {
       const current = loadLocalRespuestas(mes, semana, entrega.id);
       const next = markCompletada(current, !current.completada);
       next.entrega_id = entrega.id;
-      await saveAndSync(mes, semana, next);
-      await paint({ preserveScroll: true });
+      saveAndSync(mes, semana, next);
+      updateCompletarButton(next);
     });
   }
 }
@@ -530,10 +654,14 @@ function bindAjustes() {
   syncBtn?.addEventListener('click', async () => {
     syncBtn.disabled = true;
     try {
+      await flushRespuestaSync();
       await syncAllRespuestas();
-      await paint({ preserveScroll: true });
+      updateSyncIndicator();
+      const ultima = app.querySelector('[data-testid="ajustes"] .muted');
+      if (ultima) ultima.textContent = `Última sync: ${getSyncState().ultima_sync || 'nunca'}`;
     } catch (error) {
       status.textContent = error.message;
+    } finally {
       syncBtn.disabled = false;
     }
   });
@@ -561,16 +689,28 @@ function bindAjustes() {
   });
 }
 
+function applyHomeFilter(filter) {
+  app.querySelectorAll('[data-filter]').forEach((chip) => {
+    chip.classList.toggle('active', (chip.dataset.filter || '') === filter);
+  });
+  const list = app.querySelector('.tema-list');
+  if (!list) return;
+  const filtrados = filter ? lastHomeTemas.filter((tema) => tema.bloque === filter) : lastHomeTemas;
+  list.innerHTML = temaListHtml(filtrados);
+}
+
 function bindChrome() {
   app.querySelector('[data-action="theme"]')?.addEventListener('click', async () => {
     toggleTheme();
+    const button = app.querySelector('[data-action="theme"]');
+    if (button) button.textContent = currentTheme() === 'dark' ? '☀' : '☾';
     await rerenderMermaidBlocks(app);
-    await paint({ preserveScroll: true });
   });
   app.querySelectorAll('[data-filter]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      sessionStorage.setItem('acrecer.filter', button.dataset.filter || '');
-      await paint({ preserveScroll: true });
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter || '';
+      sessionStorage.setItem('acrecer.filter', filter);
+      applyHomeFilter(filter);
     });
   });
 }
@@ -613,11 +753,18 @@ function registerServiceWorker() {
 }
 
 initTheme();
+onSyncStateChange((sync) => updateSyncIndicator(sync));
+onRespuestasSynced(({ mes, semana }) => {
+  if (!currentEntregaView) return;
+  if (currentEntregaView.mes !== mes || currentEntregaView.semana !== semana) return;
+  refreshEntregaFromLocal({ preserveFocus: true });
+});
 window.addEventListener('hashchange', () => {
   paint();
 });
 window.addEventListener('online', () => {
   if (getToken()) syncAllRespuestas().catch(() => {});
 });
+bindSyncFlushOnHide();
 registerServiceWorker();
 paint();

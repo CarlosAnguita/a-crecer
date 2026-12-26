@@ -106,6 +106,22 @@ html[data-theme='dark'] .brand-mark { color: #12141a; }
 .brand small { display: block; color: var(--ink-soft); font-size: 0.78rem; }
 
 .top-actions { display: flex; gap: 8px; align-items: center; }
+.sync-pill {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  max-width: 9.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sync-pill[data-estado='guardando'],
+.sync-pill[data-estado='pendiente'] { color: var(--accent-2); }
+.sync-pill[data-estado='ok'] { color: var(--ok); }
+.sync-pill[data-estado='offline'],
+.sync-pill[data-estado='error'] { color: var(--danger); }
 
 .icon-btn, .btn, .nav-btn, .chip, .scale-btn, .week-link {
   min-height: var(--tap);
@@ -560,6 +576,68 @@ textarea { min-height: 160px; resize: vertical; }
 .feedback h4 { margin: 0 0 6px; font-size: 0.92rem; }
 
 .fuentes { margin-top: 24px; }
+.fuentes li { margin: 8px 0; }
+.ref-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  min-width: 28px;
+  margin: 0 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+.ref-extracto-btn {
+  min-height: 36px;
+  margin-left: 8px;
+  padding: 0 10px;
+  font-size: 0.85rem;
+}
+.ref-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.ref-viewer[hidden] { display: none !important; }
+.ref-viewer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 16, 12, 0.72);
+}
+.ref-viewer-panel {
+  position: relative;
+  z-index: 1;
+  width: min(640px, 100%);
+  max-height: min(80vh, 720px);
+  overflow: auto;
+  background: var(--bg-elev);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+.ref-viewer-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.ref-viewer-toolbar h3 {
+  margin: 0;
+  font-family: var(--serif);
+}
+body.ref-viewer-open { overflow: hidden; }
 .nav-weeks {
   display: flex;
   justify-content: space-between;
