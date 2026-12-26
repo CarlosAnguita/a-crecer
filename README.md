@@ -23,7 +23,7 @@ Nunca subas tokens ni datos personales a este repo.
 - Enrutado por hash (`#/`, `#/entrega/YYYY-MM/N`, `#/ajustes`) para funcionar en GitHub Pages sin reescrituras.
 - Sin token: **modo Demo**, con una plantilla que ejercita los 7 tipos de bloque.
 - Con token: GitHub Contents API sobre `a-crecer-data`. Los assets privados se piden autenticados y se muestran como Blob URL o SVG sanitizado.
-- Offline-first: respuestas y caché en `localStorage`. Cada clic actualiza la interfaz al instante y persiste en local; la subida a GitHub va en segundo plano, agrupada con un debounce de ~1,8 s, y se fusiona por `actualizado_en` bloque a bloque. El `sha` del archivo remoto se lee siempre sin caché (`Accept: application/vnd.github+json`) y, si GitHub responde 409/422, se reintenta con un GET fresco.
+- Offline-first: respuestas y caché en `localStorage`. Cada clic actualiza la interfaz al instante y persiste en local; la subida a GitHub va en segundo plano, agrupada con un debounce de ~1,8 s, y se fusiona por `actualizado_en` bloque a bloque. El `sha` del archivo remoto se lee siempre sin caché (`cache: 'no-store'`, `Accept: application/vnd.github+json`) y, si GitHub responde 409/422, se reintenta con un GET fresco. Las peticiones a `api.github.com` solo envían cabeceras aceptadas por CORS (`Authorization`, `Accept`, `Content-Type`, `X-GitHub-Api-Version`).
 - PWA: `manifest.webmanifest`, iconos SVG/PNG y `sw.js` con caché offline-first. Las llamadas a `api.github.com` no se cachean en el Service Worker.
 
 ### Contrato de datos (`schema_version: 1`)
@@ -62,7 +62,7 @@ npx playwright install chrome
 npm run test:e2e
 ```
 
-Los tests unitarios cubren esquema, fusión por `actualizado_en`, el marcado reversible de una entrega, puntuaciones de quiz/diagnóstico, desbloqueo de `puntos_clave` y la cola de sincronización con debounce. Los E2E recorren desktop y móvil, incluido el lightbox de visuales y la fluidez de los clics aunque GitHub responda con retraso.
+Los tests unitarios cubren esquema, fusión por `actualizado_en`, el marcado reversible de una entrega, puntuaciones de quiz/diagnóstico, desbloqueo de `puntos_clave`, la cola de sincronización con debounce, el `sha` fresco al sincronizar y que las llamadas a `api.github.com` no envíen cabeceras rechazadas por CORS. Los E2E recorren desktop y móvil, incluido el lightbox de visuales y la fluidez de los clics aunque GitHub responda con retraso.
 
 ## Despliegue
 
